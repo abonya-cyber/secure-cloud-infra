@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="https://www.thymeleaf.org"
+      xmlns:sec="https://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Files</title>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<div class="layout">
+    <aside class="sidebar">
+        <div class="brand">
+            <span class="brand-icon">SC</span>
+            <div>
+                <h2>Secure Cloud</h2>
+                <p>Storage</p>
+            </div>
+        </div>
+
+        <nav>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/files" class="active">Files</a>
+            <a href="/files/upload" sec:authorize="hasAnyRole('EDITOR','ADMIN')">Upload</a>
+            <a href="/admin/secret" sec:authorize="hasRole('ADMIN')">Admin</a>
+        </nav>
+
+        <form method="post" th:action="@{/logout}">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <button class="logout-button" type="submit">Logout</button>
+        </form>
+    </aside>
+
+    <main class="content">
+        <header class="page-header">
+            <div>
+                <p class="eyebrow">Protected S3 Bucket</p>
+                <h1>Documents</h1>
+            </div>
+            <a class="primary-link" href="/files/upload" sec:authorize="hasAnyRole('EDITOR','ADMIN')">Upload file</a>
+        </header>
+
+        <section class="panel">
+            <table class="file-table">
+                <thead>
+                <tr>
+                    <th>File name</th>
+                    <th>Storage</th>
+                    <th>Status</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="file : ${files}">
+                    <td th:text="${file}">document.pdf</td>
+                    <td>LocalStack S3</td>
+                    <td><span class="tag">Available</span></td>
+                </tr>
+                </tbody>
+            </table>
+        </section>
+    </main>
+</div>
+</body>
+</html>

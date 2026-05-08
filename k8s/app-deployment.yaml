@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: secure-cloud-app
+  labels:
+    app: secure-cloud-app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: secure-cloud-app
+  template:
+    metadata:
+      labels:
+        app: secure-cloud-app
+    spec:
+      serviceAccountName: secure-cloud-sa
+      containers:
+        - name: secure-cloud-app
+          image: secure-cloud-infra:1.0
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8080
+          env:
+            - name: AWS_ENDPOINT_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: secure-cloud-config
+                  key: AWS_ENDPOINT_URL
+            - name: APP_S3_BUCKET
+              valueFrom:
+                configMapKeyRef:
+                  name: secure-cloud-config
+                  key: APP_S3_BUCKET
+            - name: APP_DYNAMODB_TABLE
+              valueFrom:
+                configMapKeyRef:
+                  name: secure-cloud-config
+                  key: APP_DYNAMODB_TABLE
+            - name: AWS_ACCESS_KEY_ID
+              valueFrom:
+                secretKeyRef:
+                  name: secure-cloud-secret
+                  key: AWS_ACCESS_KEY_ID
+            - name: AWS_SECRET_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: secure-cloud-secret
+                  key: AWS_SECRET_ACCESS_KEY
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8080
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8080
+            initialDelaySeconds: 40
+            periodSeconds: 20

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="https://www.thymeleaf.org"
+      xmlns:sec="https://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<div class="layout">
+    <aside class="sidebar">
+        <div class="brand">
+            <span class="brand-icon">SC</span>
+            <div>
+                <h2>Secure Cloud</h2>
+                <p>Infrastructure Portal</p>
+            </div>
+        </div>
+
+        <nav>
+            <a href="/dashboard" class="active">Dashboard</a>
+            <a href="/files">Files</a>
+            <a href="/files/upload" sec:authorize="hasAnyRole('EDITOR','ADMIN')">Upload</a>
+            <a href="/admin/secret" sec:authorize="hasRole('ADMIN')">Admin</a>
+        </nav>
+
+        <form method="post" th:action="@{/logout}">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <button class="logout-button" type="submit">Logout</button>
+        </form>
+    </aside>
+
+    <main class="content">
+        <header class="page-header">
+            <div>
+                <p class="eyebrow">Role-Based Access Control</p>
+                <h1>Welcome, <span th:text="${username}">user</span></h1>
+            </div>
+            <div class="status-pill">System Online</div>
+        </header>
+
+        <section class="cards">
+            <div class="card">
+                <h3>S3 Storage</h3>
+                <p>Document storage is protected by user roles and connected to LocalStack S3.</p>
+            </div>
+
+            <div class="card">
+                <h3>DynamoDB Users</h3>
+                <p>User roles will be stored in DynamoDB and loaded by Spring Security.</p>
+            </div>
+
+            <div class="card">
+                <h3>Monitoring</h3>
+                <p>Prometheus will collect actuator metrics including authorization failures.</p>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>Your permissions</h2>
+            <p>
+                Your current authorities:
+                <strong th:text="${roles}">ROLE_VIEWER</strong>
+            </p>
+
+            <div class="quick-actions">
+                <a href="/files" class="primary-link">Open files</a>
+                <a href="/files/upload" class="secondary-link" sec:authorize="hasAnyRole('EDITOR','ADMIN')">Upload document</a>
+                <a href="/admin/secret" class="danger-link" sec:authorize="hasRole('ADMIN')">Admin secret</a>
+            </div>
+        </section>
+    </main>
+</div>
+</body>
+</html>
